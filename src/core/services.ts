@@ -685,7 +685,7 @@ export async function createServices(
     );
   // The browsers of tasks there, composed below with this Mac's own.
   let browsersThere: PlacedBrowsers | undefined;
-  const homeOwn = openHomeHooks(settings, paths.userData, repos, ticker.now);
+  const homeOwn = openHomeHooks(settings, paths.userData, repos, ticker.now, policy);
   const placed = startHomePlacedSessions({
     tasks,
     paths,

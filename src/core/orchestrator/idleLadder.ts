@@ -20,6 +20,7 @@ import {
   type UnstartedReview,
 } from "./carefulReview";
 import type { TaskRuntime } from "./crewRuntime";
+import type { HeldMergeFact } from "./heldMergeWake";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
@@ -148,6 +149,7 @@ export type IdleLadderHost = Pick<
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
   oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;
   openCards(): Iterable<Card>;
+  heldMerge?(record: TaskRecord): HeldMergeFact | undefined;
   /** A saved marked answer waits for explicit Done even after it was read. */
   answerNoteForTask?(taskId: string): Card | undefined;
   /** The task's open cards whose captain reply waits on their author, oldest first. */
@@ -276,6 +278,10 @@ export class IdleLadder {
     this.nextMove = new NextMove(host, STALL_WAKE_MS);
     this.steers = new DependencySteers(host, (record) => this.liveWaits(record));
     this.accountHolds = new AccountHolds(host);
+  }
+
+  heldMerge(record: TaskRecord | undefined): HeldMergeFact | undefined {
+    return record && this.host.heldMerge?.(record);
   }
 
   /**
@@ -1282,8 +1288,10 @@ export class IdleLadder {
     unstartedReview: UnstartedReview | undefined,
   ): TypedWake {
     const last = this.lastWords(record);
+    const heldMerge = this.heldMerge(record);
     const facts: WakeFacts = {
       kind: "idle-stall",
+      ...(heldMerge ? { heldMerge } : {}),
       task: { id: record.id, title: record.title },
       ...(runtime ? { crewmate: runtime.crewmate } : {}),
       key: record.key || record.id,
@@ -1294,7 +1302,7 @@ export class IdleLadder {
       ...(wait ? { wait } : {}),
       wakes,
       ...(last ? { last } : {}),
-      ...(note ? { note } : {}),
+      ...(note && note.id !== heldMerge?.heldNote ? { note } : {}),
       ...(unstartedReview ? { unstartedReview } : {}),
     };
     return { facts, ways: idleStallWays(record.id) };

@@ -262,6 +262,8 @@ export class ReportSorting {
         : finished && witnesses.finishedCardUp
           ? ("card" as const)
           : undefined;
+    const heldMerge = needsFirstmate ? this.core.ladder.heldMerge(record) : undefined;
+    const cardFacts = this.core.cards.threads.wakeCards(task.id);
     const wake: TypedWake = {
       facts: {
         kind: "report",
@@ -277,7 +279,10 @@ export class ReportSorting {
         })),
         ...(waits.length > 0 ? { waits } : {}),
         ...(waiting.length > 0 ? { waiting } : {}),
-        ...this.core.cards.threads.wakeCards(task.id),
+        ...cardFacts,
+        ...(heldMerge
+          ? { heldMerge, cards: cardFacts.cards.filter((card) => card.id !== heldMerge.heldNote) }
+          : {}),
         ...(refused ? { refused } : {}),
         ...(withdrawn.length > 0 ? { withdrawn } : {}),
         ...(unseenWait ? { captainWait: unseenWait.reason } : {}),

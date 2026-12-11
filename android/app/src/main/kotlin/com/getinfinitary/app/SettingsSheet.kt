@@ -71,6 +71,7 @@ fun SettingsSheet(home: PhoneHome, session: PhoneSession, appearance: PhoneAppea
     val palette = LocalPalette.current
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
+    val overTailscale by session.overTailscale.collectAsState()
     var page by rememberSaveable { mutableStateOf(SettingsPage.List) }
     val back = { page = SettingsPage.List }
 
@@ -100,7 +101,7 @@ fun SettingsSheet(home: PhoneHome, session: PhoneSession, appearance: PhoneAppea
                     Group {
                         SettingsRow(
                             PhoneMessages.`phoneComputerTitle`(),
-                            PhoneMessages.`phoneSettingsComputerSummary`(`computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach)),
+                            PhoneMessages.`phoneSettingsComputerSummary`(`computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach, overTailscale)),
                             PhoneIcons.computer, "settings-computer",
                         ) { page = SettingsPage.Computer }
                         if (appearance != null) {
@@ -318,8 +319,11 @@ private fun SettingsRow(title: String, detail: String, icon: androidx.compose.ui
 internal fun lookWords(look: LookChoice, ownThemes: List<PhoneOwnTheme>): String =
     (look as? LookChoice.Own)?.let { own -> ownThemes.firstOrNull { it.id == own.id }?.name } ?: look.words
 
-internal fun reachWords(reach: PhoneReach): String =
-    if (reach == PhoneReach.InReach) PhoneMessages.`phoneReachLive`() else PhoneMessages.`phoneReachOutOfReach`()
+internal fun reachWords(reach: PhoneReach, overTailscale: Boolean): String = when {
+    reach != PhoneReach.InReach -> PhoneMessages.`phoneReachOutOfReach`()
+    overTailscale -> PhoneMessages.`phoneReachLiveTailscale`()
+    else -> PhoneMessages.`phoneReachLive`()
+}
 
 /**
  * The phone by the name its owner sees in Settings, About phone, such as Pixel 9: a product name reads the same in

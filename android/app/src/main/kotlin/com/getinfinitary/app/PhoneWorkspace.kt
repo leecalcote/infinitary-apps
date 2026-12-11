@@ -124,6 +124,7 @@ fun PhoneWorkspace(
 ) {
     val palette = LocalPalette.current
     val reach by session.reach.collectAsState()
+    val overTailscale by session.overTailscale.collectAsState()
     val cards by session.cards.collectAsState()
     val notice by session.changeNotice.collectAsState()
     val haze = remember { HazeState() }
@@ -284,7 +285,7 @@ fun PhoneWorkspace(
                         contentDescription = PhoneMessages.`phoneCommonSettings`()
                         // The button names the computer shown and its reach, as Settings' Your computer row does.
                         stateDescription = PhoneMessages.`phoneSettingsComputerSummary`(
-                            `computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach),
+                            `computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach, overTailscale),
                         )
                     },
             ) {

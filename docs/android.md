@@ -79,6 +79,26 @@ A computer that removes the phone is forgotten alone: while another is kept, tha
 The Settings button tells TalkBack the computer shown and its reach, as Your computer's row in Settings reads, such as Test Mac mini · Live.
 The `homes` part (`HomesJourney`) joins the test home and a second real home (`tests/helpers/phoneSecondHome.ts`) by its pasted link, checks each shows only its own cards, follows the other computer's mark as its home goes offline and back with no switch, switches with Enter, keeps both through a relaunch and leaves each in turn to the first screen; `PhoneKeptMacsTest` checks the list's order across every sequence of up to five joins, shows and forgets of three computers, and `JoinedStoreTest` the saved list and the move from `joined.json`.
 
+### Tailscale in this app
+
+Your computer in Settings holds **Tailscale in this app**, off by default, as the iPhone's Settings → Devices does (`docs/ios.md`, "Tailscale in this app"; `TailscaleSection`, `PhoneTailscaleController` in the kit).
+Turning it on joins the person's Tailscale network from inside Infinitary with an embedded Tailscale device (`android/tailscale`, `tsnet` in user space, BSD-3-Clause, with Tailscale's log upload compiled out), so a phone needs neither the Tailscale app nor Android's one VPN slot.
+Sign-in opens Tailscale's own page in a Custom Tab, never a typed key, and names the device `infinitary-` plus the phone's name; its state lives in the app's no-backup folder, `InfinitaryTailscale`, so a backup or a new phone never carries the device along.
+A person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`, and an expired key shows **Sign in again**.
+Tailscale's coordination server still learns device names, addresses, and when devices are online.
+The device runs while the app is in front and stops 30 seconds after it leaves, unless a sign-in page is open over it.
+On an ABI the library is not built for (32-bit x86), the section says Tailscale is not available on this phone.
+
+A dial round dials saved and nearby addresses directly first; when Tailscale in this app is on, it asks for the device's loopback SOCKS5 port after a 1.5 s lead (`PhoneTailscaleRoutePolicy.TAILSCALE_LEAD_MS`), waiting for a starting device until the round's 10 seconds end, and dials the computer's Tailscale addresses (`100.64.0.0/10` or `.ts.net`) through it; the first to open wins.
+The SOCKS5 port is shared by every app on the phone, so the device asks for the user `tsnet` and a password made for each start, which `PhoneSocks5Sockets` sends; TLS 1.3, the phone's client key and the computer's pinned key ride inside it unchanged.
+When connected through it, the reach line reads **Live over Tailscale**.
+A join by link that fails before any route answers its preflight, from a link carrying a Tailscale address while Tailscale in this app is not running, offers **Turn on Tailscale in this app** under the error, which turns it on, opens the sign-in when needed, and retries the unspent link once the device runs; a link whose preflight answered on any route is never sent again, through Tailscale or otherwise (`PhoneTailscaleJoin`).
+Coming back from the sign-in page without signing in, while no computer is kept, turns it back off and forgets the link.
+
+The phone tells the computer it shows whether it is on Tailscale (`PhoneTailscaleReporter`; `docs/devices.md`, "Who is on Tailscale"): whether Tailscale in this app runs, and whether the phone holds an address in `100.64.0.0/10` on a VPN tunnel interface (`tun*`), which only the Tailscale app gives it.
+It sends `inf:devices:phone-tailscale` at each welcome of a computer whose welcome lists `phone-tailscale`, then again whenever its reading changes, looking every 15 seconds, and nothing while the device is still starting.
+`PhoneTailscaleTest` and `TailscalePairingTest` in the kit hold the status mapping, the address rule, the dial round's lead, the never-twice join rule across every route order and answer, and the report; the `tailscale` part (`TailscaleJourney`) joins the test home through a stand-in device (`PhoneTailscaleStandIn`) whose SOCKS5 port is real, and checks the offer, Live over Tailscale, the device list, the section's states and a direct route winning over Tailscale.
+
 ### The sample
 
 The first screen says the app works with Infinitary on a computer, links the downloads page, and offers **Look around a sample**, which opens a made-up computer, as on the iPhone (`docs/ios.md`, "The sample").
@@ -342,7 +362,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `homes` | `testSeveralComputers` | `HomesJourney` |
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
 | `sent-rows` | `testSentPicturesAndFiles` | Phase 2 |
-| `tailscale` | `testTailscaleInApp` | Phase 2 |
+| `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
 | `talk-tasks` | `testTasksAndSteer` | `TalkTasksJourney` |
 | `cards-carried` | `testCardChoiceCarries` | `CardsCarriedJourney` |
 | `talk-compose` | `testComposeAndSend` | `TalkComposeJourney` |

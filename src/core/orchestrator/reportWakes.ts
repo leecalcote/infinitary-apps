@@ -513,6 +513,7 @@ function cardsText(cards: WakeCard[]): string {
  * own card ahead of the crewmate's. The fact says the card is still coming.
  */
 function midTurnText(cards: WakeCard[], heldMerge?: HeldMergeFact): string {
+  // i18n-exempt: a mid-turn wake for the first mate
   if (heldMerge && !cards.length) return " Its crewmate's turn goes on after this report.";
   // i18n-exempt: a wake served to the first mate, never shown to a person
   return cards.length === 0

@@ -5267,6 +5267,7 @@ settingsHooksFileNotText
 settingsHooksFileUnreadable		
 settingsHooksFoundIn	file,source	
 settingsHooksHideFile		
+settingsHooksIfIgnored	rule	
 settingsHooksManagedOnly		
 settingsHooksNone		
 settingsHooksNotRunEvent		

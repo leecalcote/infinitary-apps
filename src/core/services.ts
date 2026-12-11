@@ -5,11 +5,7 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import {
-  CODEX_PROVIDER_ID,
-  runAntigravityMultiAccount,
-  runComingSoonProviders,
-} from "@shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
@@ -979,7 +975,7 @@ export async function createServices(
     signIns: (machineId) => imageSignIns(machineId),
     workComputers: () => deviceSignIns.deviceIds(),
     sessions: sessionFactories,
-    bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
+    bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
     availableModels: () => routableModels(),
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,

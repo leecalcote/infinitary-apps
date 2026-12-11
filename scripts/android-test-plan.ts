@@ -51,6 +51,9 @@ export const ANDROID_PARTS = [
   { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest" },
+  // Google in Settings (docs/android.md, "Google in Settings"): the sign-in's setup, notice, caught and pasted returns,
+  // Google Cloud's return checks and Sign out, against the test home's stand-in Google.
+  { name: "google", test: "com.getinfinitary.app.journeys.GoogleJourney", iphone: "google" },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
   { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample" },
 ] as const satisfies readonly AndroidPartRow[];

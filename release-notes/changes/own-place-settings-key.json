@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-place-settings-key",
+      "reason": "Remove the ownPlaceCommands list from this repository's own settings file, so an app build from before that key reads the file again; the repository's own checks and no app behavior change."
+    }
+  ]
+}
